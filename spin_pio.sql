@@ -7,19 +7,17 @@ notes:
 	- any long table with large records may upset the specified time.
 #
 
-
--- select to_char ( sysdate, 'HH24:MI:SS' ) from dual;
-
 set serveroutput on
-set timin on
+set timing on
 
 declare 
     /* pio */
 	starttime	date ;
-	str 		varchar2(1000);
-	x 		number;
-  n_loops number ;
-  n_max   number := 10000000 ;
+	-- str 		    varchar2(1000);
+	x 		      number;
+  n_loops     number ;
+  n_max       number := 10000000 ;
+  vc2_stmnt   varchar2;
 begin
   n_loops := 0 ;
   starttime := sysdate ;
@@ -39,9 +37,17 @@ begin
             -- only do more work if still inside requested time-window.
             exit outer_for when (sysdate - starttime) > &1 / (24 * 3600);
 
-            -- do some counting, but limit to N rows to avoid runaways on large tables. 
-            execute immediate 'select /*+ FULL(t) */ count(*) from '||t.owner||'.'||t.table_name||' t where rownum < :1 ' into x using n_max;
+            -- compose the stmnt (yes, dynamic-sql, big deal?)
+            vc2_stmnt := 
+              'select /*+ FULL(t) */' 
+              || ' /* lpnr:' || to_char ( n_loops ) 
+              ||      ' t:' || to_char ( sysdate, 'HH24:MI:SS' ) || ' */ '
+              || ' count(*) from '||t.owner||'.'||t.table_name||' t where rownum < :1 ' ;
 
+            -- do some counting, but limit to N rows to avoid runaways on large tables. 
+            -- execute immediate 'select /*+ FULL(t) */ count(*) from '||t.owner||'.'||t.table_name||' t where rownum < :1 ' into x using n_max;
+
+            execute immediate vc2_stmnt into x using n_max;
             n_loops := n_loops + 1 ; 
 
           exception   -- overkill, for the moment...
@@ -54,14 +60,8 @@ begin
     end loop; -- while
 
     dbms_output.put_line ( ' ')  ;
-    dbms_output.put_line ( 'spin_pio ' || to_char ( n_loops ) || ' executes done. ' ) ;
+    dbms_output.put_line ( 'spin_pio: ' || to_char ( n_loops ) || ' executes done. ' ) ;
 
 end ;
 /
-
--- select to_char ( sysdate, 'HH24:MI:SS' ) from dual;
-
---@sleep &1
-
---select to_char ( sysdate, 'HH24:MI:SS' ) from dual;
 

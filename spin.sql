@@ -4,7 +4,6 @@ doc
 
   notes:
     - see spinf.sql for stored-function
-    - race against pg. check spin/spinf in pg_scripts, pg = faster
 
 #
 
@@ -31,7 +30,7 @@ BEGIN
   dbms_output.put_line ( 'spin (pl/sql block): ' 
          || to_char ( n_sec ) || 'sec, ' 
          || to_char ( i_counter, '999,999,999.9') || ' loops, '
-         || to_char ( n_persec , '999,999.999' ) || ' loops/sec.' );  
+         || to_char ( n_persec , '999,999,999.999' ) || ' loops/sec.' );  
 
 END ;
 /

@@ -20,6 +20,7 @@ SQLEXEC=/Users/pdvbv/ora_233/sqlcl/bin/sql
 # connect str, later: take care of random-passwords
 #
 CONNSTR="scott/tiger@orclpdb1" 
+CONNSTR="@cdscottf" 
 
 # env
 export LANG=en_US.UTF-8
@@ -28,10 +29,8 @@ export NLS_LANG=AMERICAN_AMERICA.AL32UTF8
 
 # optionally: generate the file to read sources (tables, views) from ...
 cat<<EOF>tabs.tospool
-  DBA_TABLES
-  dba_tab_columns
-  DBA_users
   tst_demo
+  utf8_chars
 EOF
 
 # now loop over the tables

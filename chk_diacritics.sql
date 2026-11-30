@@ -23,5 +23,6 @@ insert into test values ('Japanese','ようこそ');
 insert into test values ('Russian','Добро пожаловать!');  
 insert into test values ('Czech','Vítáme tĕ');  
 insert into test values ('Polish','Witam Cię');  
+insert into test values ('English, ascii','Welcome');  
 commit;  
 select * from test;  

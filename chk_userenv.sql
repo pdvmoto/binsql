@@ -1,0 +1,53 @@
+
+set pagesize 1000
+set linesize 200
+set trimspool on
+set tab off
+set heading on
+set verify off
+set echo off
+set termout on
+
+spool the_userenv.lst
+
+
+column ctx_key format A20
+column key_val format A20
+
+WITH keylist AS (
+    SELECT
+        'ACTION,AUDITED_CURSORID,AUTHENTICATED_IDENTITY,AUTHENTICATION_DATA,AUTHENTICATION_METHOD,BG_JOB_ID'
+        || ',CLIENT_IDENTIFIER,CLIENT_INFO,CLIENT_PROGRAM_NAME,CURRENT_BIND,CURRENT_EDITION_ID'
+        || ',CURRENT_EDITION_NAME,CURRENT_SCHEMA,CURRENT_SCHEMAID,CURRENT_SQL,CURRENT_SQL_LENGTH'
+        || ',CURRENT_USER,CURRENT_USERID,DATABASE_ROLE,DB_DOMAIN,DB_NAME'
+        || ',DB_UNIQUE_NAME,DBLINK_INFO,ENTRYID,ENTERPRISE_IDENTITY,FG_JOB_ID'
+        || ',GLOBAL_CONTEXT_MEMORY,GLOBAL_UID,HOST,IDENTIFICATION_TYPE,INSTANCE'
+        || ',INSTANCE_NAME,IP_ADDRESS,ISDBA,LANG,LANGUAGE'
+        || ',MODULE,NETWORK_PROTOCOL,NLS_CALENDAR,NLS_CURRENCY,NLS_DATE_FORMAT'
+        || ',NLS_DATE_LANGUAGE,NLS_SORT,NLS_TERRITORY,OS_USER,POLICY_INVOKER'
+        || ',PROXY_ENTERPRISE_IDENTITY,PROXY_USER,PROXY_USERID,SERVER_HOST,SERVICE_NAME'
+        || ',SESSION_EDITION_ID,SESSION_EDITION_NAME,SESSION_USER,SESSION_USERID,SESSIONID'
+        || ',SID,STATEMENTID,TERMINAL' AS allkeys
+    FROM dual
+),
+key_tab AS (
+    SELECT
+        regexp_substr(allkeys, '[^, ]+', 1, level) AS ctx_key
+    FROM keylist
+    CONNECT BY
+        regexp_substr(allkeys, '[^,]+', 1, level) IS NOT NULL
+),
+ctx_values AS (
+    SELECT
+        ctx_key,
+        sys_context('USERENV', ctx_key) AS key_val
+    FROM key_tab
+)
+SELECT
+    *
+FROM ctx_values
+-- WHERE key_val IS NOT NULL
+ORDER BY 1;
+
+spool off
+

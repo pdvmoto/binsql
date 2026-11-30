@@ -1,0 +1,61 @@
+
+demo table: 
+
+CREATE TABLE demodata (
+    id         NUMBER,
+    created_dt TIMESTAMP,
+    code       VARCHAR2(10),
+    descr      VARCHAR2(32),
+    amount     NUMBER,
+    memo       CLOB
+);
+
+structure to insert rows: a list of rows and tuples:
+the_rows = []
+a_tuple = (id, created_dt, code, descr, amount, memo)
+a_tuple = (id, created_dt, code, None, amount, memo)  # note the use of None to indicate NULL
+
+the_rows.append ( a_tuple ) 
+or...
+rows = [
+    (1, '2026-08-22 10:00:00', 'ABC', 'First row', 123.45, 'Some memo text'),
+    (2, '2026-08-22 10:01:00', 'DEF', 'Second row', 456.78, 'Another memo'),
+    (3, '2026-08-22 10:02:00', 'XYZ', 'Third row', 999.99, 'More text'),
+]
+
+and to insert .. 
+
+# define cursor
+cursor = conn.cursor()
+
+# define SQL, columns and placeholders
+sql = """
+    INSERT INTO demodata
+        (id, created_dt, code, descr, amount, memo)
+    VALUES
+        (:1, :2, :3, :4, :5, :6)
+"""
+
+# just do it
+cursor.executemany(sql, rows)
+
+conn.commit()
+
+
+-- -- -- merge the key data..
+rows = [
+    (1, '2026-08-22 10:00:00', 'ABC', 'First row', 123.45, 'Some memo text'),
+    (2, '2026-08-22 10:01:00', 'DEF', 'Second row', 456.78, 'Another memo'),
+    (3, '2026-08-22 10:02:00', 'XYZ', 'Third row', 999.99, 'More text'),
+]
+
+keys = (batch_id, relnum)
+
+new_rows = [(keys + row) for row in rows]
+
+result would be
+new_rows [ 
+    (batch_id, relnum, 1, '2026-08-22 10:00:00', 'ABC', 'First row', 123.45, 'Some memo text'),
+    (batch_id, relnum, 2, '2026-08-22 10:01:00', 'DEF', 'Second row', 456.78, 'Another memo'),
+    (batch_id, relnum, 3, '2026-08-22 10:02:00', 'XYZ', 'Third row', 999.99, 'More text'),
+]
